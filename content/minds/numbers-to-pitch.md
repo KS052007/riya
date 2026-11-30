@@ -84,6 +84,18 @@ Pair each goal with a measure and a direction, and include early signals, not ju
 - **Lagging measures** (move slowly): revenue, margin, repeat rate.
 - **Leading measures** (move early): share of sales at full price, conversion at each step, survey perception, referrals.
 
+The formulas you will use most when writing targets:
+
+```text
+Growth %          = (This year − Last year) ÷ Last year
+Change in points  = This year's % − Last year's %       (e.g. 27% → 33% is +6 points)
+Per-store value   = Revenue ÷ Number of stores
+Step conversion   = People at this step ÷ People at the first step
+Full-price share  = Revenue at full price ÷ Total revenue
+```
+
+Say "points" when comparing two percentages. A move from 20% to 25% is +5 points, which is also a 25% increase, and mixing the two confuses readers.
+
 Give targets as ranges with a reason, for example "repeat rate back above its earlier level within two years", rather than precise numbers you cannot justify. Name the trade-offs honestly: a brand that discounts less may sell less in the short term.
 
 ## The presentation

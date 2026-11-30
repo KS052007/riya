@@ -38,24 +38,35 @@ Revenue
         └── Discount: how often × how deep
 ```
 
+The same tree as formulas:
+
+```text
+Revenue             = Customers × Orders per customer × Value per order
+Orders per customer = Orders ÷ Customers
+Value per order     = Revenue ÷ Orders
+                    = Items per order × Price paid per item
+Price paid per item = Full price × (1 − average discount)
+Gross margin %      = (Revenue − Cost of goods) ÷ Revenue
+```
+
 Profit adds a second tree: revenue minus product cost, minus returns and the cost of handling them, minus discounts. Write your tree down before touching the data. It tells you which numbers you need to compute.
 
 ## Step 2: Find the branch that moved
 
-Compute each branch for every year and look for the one whose change best explains the headline. A simple table does the job:
+Compute each branch for every year and look for the one whose change best explains the headline. Start with two totals per year, then divide:
 
 ```python
-summary = orders.groupby("year").agg(
-    revenue=("revenue_weighted", "sum"),
-    orders=("weight", "sum"),
-    customers=("customer_id", "nunique"),
-)
-summary["orders_per_customer"] = summary["orders"] / summary["customers"]
-summary["value_per_order"] = summary["revenue"] / summary["orders"]
-print(summary.pct_change().round(3))
+# Total revenue and total orders per year (weighted, see "Honest Totals")
+yearly = orders.groupby("year")[["revenue_w", "weight"]].sum()
+yearly = yearly.rename(columns={"revenue_w": "revenue", "weight": "orders"})
+
+# Value per order = Revenue ÷ Orders
+yearly["value_per_order"] = yearly["revenue"] / yearly["orders"]
+
+print(yearly)
 ```
 
-(If your data is a weighted sample, unique customer counts need care too. Use the customer table and its own weights where the dataset provides them.)
+For the number of customers, use the customer table if the dataset has one, and then work out orders per customer with the formula above. To see which branch moved most, compare each year with the one before: `(this year − last year) ÷ last year`.
 
 Reading the result: if orders kept rising but value per order fell, the story is about what people buy and pay, not about reach. If customers rose but orders per customer fell, the story is about loyalty.
 
@@ -73,10 +84,20 @@ A made-up example of why this matters. Suppose overall return rate rises from 10
 
 Nothing got worse within either channel. The total rose because the mix shifted toward the channel with more returns. The cause is in the *mix*, and so is the fix.
 
+```text
+Overall return rate = (store share × store rate) + (online share × online rate)
+Year 1: (75% × 5%) + (25% × 25%) = 3.75% + 6.25%  = 10%
+Year 2: (50% × 5%) + (50% × 25%) = 2.5%  + 12.5%  = 15%
+```
+
+To check this in your own data, add up returned and total weights by year **and** channel, then divide:
+
 ```python
-by_channel = orders.groupby(["year", "channel"]).apply(
-    lambda df: (df["returned"] * df["weight"]).sum() / df["weight"].sum()
-).unstack()
+orders["returned_w"] = orders["weight"] * (orders["returned"] == 1)
+
+by_channel = orders.groupby(["year", "channel"])[["returned_w", "weight"]].sum()
+by_channel["return_rate"] = by_channel["returned_w"] / by_channel["weight"]
+print(by_channel)
 ```
 
 ## Step 4: Measure loyalty properly
@@ -86,10 +107,21 @@ Repeat behaviour is often where root causes show up first. Two useful measures:
 - **Repeat rate**: share of customers with two or more orders in a period.
 - **Cohort retention**: of customers who first bought in a given period, how many came back later.
 
-```python
-per_customer = orders.groupby(["year", "customer_id"])["order_id"].nunique()
-repeat_rate = per_customer.groupby("year").apply(lambda s: (s >= 2).mean())
+```text
+Repeat rate      = Customers with 2+ orders ÷ All customers
+Cohort retention = Customers from a cohort who bought again ÷ Customers in that cohort
 ```
+
+If your dataset has a customer table with an "orders in the year" column, the repeat rate is one comparison and one average:
+
+```python
+customers = pd.read_excel("dataset.xlsx", sheet_name="customers")
+
+customers["is_repeat"] = customers["orders_in_year"] >= 2
+print(customers.groupby("year")["is_repeat"].mean())
+```
+
+(`mean()` of a True/False column is the share that are True. If customer rows carry weights, weight them the same way as orders.)
 
 A falling repeat rate while new customers keep arriving usually means the brand is good at first impressions and weak at giving people a reason to return.
 

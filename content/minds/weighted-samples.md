@@ -19,52 +19,70 @@ The catch: some kinds of rows are sampled more heavily than others. A sample mig
 
 > [!info] A weight answers one question: "How many real records does this row stand for?" A row with weight 40 represents 40 orders like it.
 
+## The formulas
+
+Everything in this Mind comes down to four formulas. Σ means "add up over all rows".
+
+```text
+Company revenue  = Σ (sold value × weight)
+Real orders      = Σ weight
+Share of orders  = Σ (weight of matching rows) ÷ Σ weight
+Share of revenue = Σ (sold value × weight of matching rows) ÷ Σ (sold value × weight)
+```
+
+"Matching rows" means the rows you are counting: online orders, discounted orders, returned orders, and so on.
+
 ## The one rule: weight before you add
 
-Every total you report should be a **weighted** total. In Python with pandas, that is one extra multiplication before you sum.
+Every total you report should be a **weighted** total. In Python, that is one multiplication before you add up.
 
 ```python
 import pandas as pd
 
 orders = pd.read_excel("dataset.xlsx", sheet_name="orders")
 
-# Revenue each sample row represents at company level
-orders["revenue_weighted"] = orders["sold_value"] * orders["weight"]
+# Step 1: what each row is worth at company level
+orders["revenue_w"] = orders["sold_value"] * orders["weight"]
 
-revenue_by_year = orders.groupby("year")["revenue_weighted"].sum()
-print(revenue_by_year / 1e7)   # in crore
+# Step 2: add it up for each year
+print(orders.groupby("year")["revenue_w"].sum())
 ```
 
-The same idea works for counts. The number of real orders is the **sum of the weights**, not the number of rows.
+Counting works the same way. The number of real orders is the **sum of the weights**, not the number of rows:
 
 ```python
-orders_by_year = orders.groupby("year")["weight"].sum()
+print(orders.groupby("year")["weight"].sum())
 ```
 
-Column names differ between datasets. Always read the data dictionary first and find out which column is the weight and what it applies to.
+Column names differ between datasets. Always read the data dictionary first and find out which column is the weight.
 
 ## Shares and rates need weights too
 
-This is where most mistakes happen. Suppose you want the share of orders placed online. Taking the plain average of an "is online" column gives you the share of **sample rows** that are online, which is not the same thing.
+This is where most mistakes happen. Suppose you want the share of orders placed online. Counting online rows and dividing by all rows gives you the share of **sample rows** that are online, which is not the same thing.
 
-The weighted share is the weighted count of online orders divided by the weighted count of all orders:
+Use the share-of-orders formula instead: add up the weights of online rows, then divide by all the weights.
 
 ```python
-orders["is_online"] = (orders["channel"] == "Online").astype(int)
+# Step 1: weight only on online rows, 0 elsewhere
+orders["online_w"] = orders["weight"] * (orders["channel"] == "Online")
 
-def weighted_share(df, flag):
-    return (df[flag] * df["weight"]).sum() / df["weight"].sum()
+# Step 2: add both up by year
+yearly = orders.groupby("year")[["online_w", "weight"]].sum()
 
-online_share = orders.groupby("year").apply(weighted_share, flag="is_online")
+# Step 3: divide
+yearly["online_share"] = yearly["online_w"] / yearly["weight"]
+print(yearly)
 ```
 
-Use the same pattern for any "percentage of orders" metric: share sold at a discount, return rate, share of customers in an age band.
+The same three steps work for any "percentage of orders" metric: share sold at a discount, return rate, share of customers in an age band. Only the condition in step 1 changes.
 
-If a share is measured in **money** rather than in orders, weight by money. "Share of revenue sold below full price" divides weighted discounted revenue by weighted total revenue:
+If a share is measured in **money**, use the share-of-revenue formula. For "share of revenue sold below full price":
 
 ```python
-discounted = orders["revenue_weighted"].where(orders["on_discount"] == 1, 0)
-share_of_revenue_discounted = discounted.sum() / orders["revenue_weighted"].sum()
+orders["discounted_w"] = orders["revenue_w"] * (orders["on_discount"] == 1)
+
+yearly = orders.groupby("year")[["discounted_w", "revenue_w"]].sum()
+yearly["discounted_share"] = yearly["discounted_w"] / yearly["revenue_w"]
 ```
 
 > [!warning] Order share and revenue share answer different questions. "40% of orders were discounted" and "40% of revenue was discounted" can both be true of different businesses. State which one you mean on every chart.
@@ -78,15 +96,11 @@ Imagine two stores (a made-up example):
 
 The average of the two percentages is 30%. The true return rate is (90 + 50) / 1,000 = **14%**. The small store pulls the simple average far away from reality.
 
-The fix is always the same: **divide totals, do not average ratios**. Sum the numerators, sum the denominators, then divide once.
+The fix is always the same: **divide totals, do not average ratios**. Add up the tops, add up the bottoms, then divide once.
 
-```python
-stores = pd.DataFrame({
-    "orders": [900, 100],
-    "returned": [90, 50],
-})
-wrong = (stores["returned"] / stores["orders"]).mean()     # 0.30
-right = stores["returned"].sum() / stores["orders"].sum()  # 0.14
+```text
+Wrong:  (10% + 50%) ÷ 2               = 30%
+Right:  (90 + 50) ÷ (900 + 100)       = 140 ÷ 1,000 = 14%
 ```
 
 ## Partial years
@@ -102,18 +116,23 @@ Be careful with seasonal businesses. If most sales happen in October and Novembe
 
 ## The same thing in Excel
 
-You do not need Python for any of this. Two formulas cover most cases.
+You do not need Python for any of this. Add one helper column, then use `SUMIFS`.
 
 ```text
-Weighted total revenue for a year:
-=SUMPRODUCT((Year=2025) * SoldValue * Weight)
+1. New column "Revenue W" (row 2, copy down):   = SoldValue × Weight
+   e.g.  =F2*G2
 
-Weighted share of online orders for a year:
-=SUMPRODUCT((Year=2025) * (Channel="Online") * Weight)
- / SUMPRODUCT((Year=2025) * Weight)
+2. Company revenue for 2025:
+   =SUMIFS(RevenueW, Year, 2025)
+
+3. Real orders in 2025:
+   =SUMIFS(Weight, Year, 2025)
+
+4. Share of 2025 orders that were online:
+   =SUMIFS(Weight, Year, 2025, Channel, "Online") / SUMIFS(Weight, Year, 2025)
 ```
 
-Here `Year`, `SoldValue`, `Weight` and `Channel` are named ranges for those columns. A pivot table also works: add a helper column for `SoldValue * Weight` and sum that instead of the raw value.
+Here `RevenueW`, `Weight`, `Year` and `Channel` stand for those columns (select the column, or give it a name). A pivot table works too: put "Year" in rows and the **sum** of "Revenue W" in values.
 
 ## Check your totals before you trust them
 
