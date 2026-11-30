@@ -226,3 +226,103 @@
   background: #141210;
 }
 .bp .jd-panel h2 { font-family: var(--display); }
+
+/* =============================================================================
+   Redesign layer: Binary Minds palette, Rostex display, square 4px radii,
+   caps labels, room for the nav rail. Overrides the warm theme above.
+   ============================================================================= */
+.bp {
+  --ground: var(--ink-black-500);
+  --panel: var(--prussian-blue-500);
+  --paper: var(--alabaster-grey-500);
+  --paper-2: var(--dusty-denim-700);
+  --paper-3: var(--dusty-denim-500);
+  --hair: rgba(129, 155, 185, .2);
+  --hair-2: rgba(129, 155, 185, .4);
+  --display: 'Rostex', 'Archivo', sans-serif;
+  --body: 'Archivo', system-ui, sans-serif;
+  --ease: cubic-bezier(.215, .61, .355, 1);
+  --bm-ground: var(--ink-black-300); --bm-surface: var(--prussian-blue-500); --bm-raised: var(--prussian-blue-400);
+  --bm-hover: var(--prussian-blue-600); --bm-accent-ink: var(--ink-black-300);
+  padding: var(--s-128) var(--container-pad) var(--s-128) calc(var(--container-left) + var(--container-pad));
+  background: var(--ink-black-500);
+}
+@media (max-width: 1023px) {
+  .bp { padding-top: calc(16px + var(--bar-h) + var(--s-32)); }
+}
+.bp .bp-wrap { max-width: none; }
+.bp :focus-visible { outline: 1px solid var(--dusty-denim-700); border-radius: var(--radius); }
+
+/* Display type */
+.bp .bp-brand h1,
+.bp .bp-hero-title,
+.bp .bp-section-head h2,
+.bp .bp-card-body h3,
+.bp .bp-block h2,
+.bp .ink-steps h2,
+.bp .bp-stats strong,
+.bp .bp-cover-blank span,
+.bp .jd-panel h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  word-spacing: .4em;
+}
+.bp .bp-hero-title { font-size: var(--fs-h2); line-height: 1.06; }
+.bp .bp-section-head h2 { font-size: var(--fs-h4); }
+.bp .bp-card-body h3 { font-size: 18px; line-height: 1.3; }
+.bp .bp-block h2,
+.bp .ink-steps h2 { font-size: var(--fs-h5); }
+.bp .bp-stats strong { font-size: var(--fs-h3); }
+.bp .bp-cover-blank span { font-family: var(--font-outline); }
+
+/* Labels & buttons: caps, square */
+.bp .bp-btn,
+.bp .bp-pill,
+.bp .bp-level,
+.bp .bp-tag,
+.bp .bp-back {
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border-radius: var(--radius);
+}
+.bp .bp-btn { height: 44px; padding: 0 20px; transition: background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease), border-color var(--d-fast) var(--ease); }
+.bp .bp-btn:hover { transform: none; }
+.bp .bp-btn-light { background: var(--alabaster-grey-500); color: var(--ink-black-300); border-color: var(--alabaster-grey-500); }
+.bp .bp-btn-light:hover { background: transparent; color: var(--alabaster-grey-500); }
+.bp .bp-btn-ghost,
+.bp .bp-btn-glass { background: transparent; border-color: var(--hair-2); color: var(--alabaster-grey-500); backdrop-filter: none; }
+.bp .bp-btn-ghost:hover,
+.bp .bp-btn-glass:hover { border-color: var(--alabaster-grey-500); background: transparent; }
+
+/* Surfaces */
+.bp .bp-bar { border-radius: var(--radius); background: rgba(27, 38, 59, .6); }
+.bp .bp-search { border-radius: var(--radius); background: transparent; }
+.bp .bp-hero,
+.bp .bp-hero-loading { border-radius: var(--radius); }
+.bp .bp-hero-media,
+.bp .bp-card-media,
+.bp .bp-cover-img { border-radius: 2px; }
+.bp .bp-card { border-radius: var(--radius); transition: border-color var(--d-base) var(--ease), transform var(--d-base) var(--ease); }
+.bp .bp-card:hover { border-color: var(--hair-2); }
+.bp .bp-card-media img { transition: transform 1.2s var(--ease); }
+.bp .bp-card:hover .bp-card-media img { transform: scale(1.04); }
+.bp .bp-level { background: var(--alabaster-grey-500); color: var(--ink-black-300); }
+.bp .bp-tags li { border-radius: var(--radius); }
+.bp .bp-side-sticky { border-radius: var(--radius); top: var(--s-32); }
+.bp .bp-error { border-radius: var(--radius); border-color: rgba(172, 186, 203, .35); background: rgba(27, 38, 59, .5); color: var(--dusty-denim-800); }
+.bp .bp-prose { color: var(--alabaster-grey-400); }
+
+/* Project tints are replaced by the palette so every project sits in one system. */
+.bp .bp-hero { background: linear-gradient(160deg, var(--prussian-blue-500), var(--ink-black-400)); box-shadow: inset 0 0 0 1px var(--hair); }
+.bp .bp-wash,
+.bp .bp-cover-wash { display: none; }
+.bp .bp-card { background: var(--prussian-blue-400); }
+.bp .bp-card:hover { background: var(--prussian-blue-500); }
+.bp .bp-cover { background: var(--ink-black-400); }
+.bp .bp-avatar { background: var(--dusk-blue-500); }

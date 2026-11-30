@@ -3,6 +3,7 @@ import gsap, { useGSAP } from '../../lib/gsap'
 import { JOIN_URL } from '../../lib/site'
 import { ArrowLink, Reveal, SplitTitle, env, useDomReady } from '../../motion'
 import SignalField from './SignalField'
+import { useSitePages } from '../../lib/siteSettings'
 
 // Reference §2 choreography, re-timed from DomReady (+0.4s after mount):
 // label .7s → field 2.0s (3s, contrast 10→1) → title 2.8s / 3.2s → nav 3.4s → UI 3.6s.
@@ -13,6 +14,7 @@ const AGAIN = { label: 0, field: 0, line1: 0.2, line2: 0.45, ui: 0.9 }
 export default function HomeHero() {
   const sectionRef = useRef(null)
   const { ready, firstLoad } = useDomReady()
+  const { showMinds } = useSitePages()
   const t = firstLoad ? FIRST : AGAIN
 
   useGSAP(() => {
@@ -29,12 +31,11 @@ export default function HomeHero() {
         { opacity: 1, filter: 'contrast(1)', duration: firstLoad ? 3 : 1.6, ease: 'power3.inOut', delay: t.field, clearProps: 'filter' })
     }
 
-    // Scroll-out: the stage darkens and the object drifts up while the next
-    // chapter slides over it.
+    // Scroll-out: the stage darkens and the object drifts up as it leaves.
     gsap.timeline({
-      scrollTrigger: { trigger: section, start: 'top top', end: '+=100%', scrub: true },
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
     })
-      .fromTo(veil, { opacity: 0 }, { opacity: 0.85, ease: 'none' }, 0)
+      .fromTo(veil, { opacity: 0 }, { opacity: 0.7, ease: 'none' }, 0)
       .fromTo(field, { yPercent: 0 }, { yPercent: -20, ease: 'none', immediateRender: false }, 0)
   }, { dependencies: [ready], scope: sectionRef })
 
@@ -64,7 +65,7 @@ export default function HomeHero() {
               trigger="mount"
               delay={t.line1}
               spacing="0.1em"
-              scrub={{ trigger: sectionRef, start: 'top top', end: '+=70%' }}
+              scrub={{ trigger: sectionRef, start: 'top top', end: 'bottom 30%' }}
             >
               Binary
             </SplitTitle>
@@ -74,7 +75,7 @@ export default function HomeHero() {
               trigger="mount"
               delay={t.line2}
               spacing="0.1em"
-              scrub={{ trigger: sectionRef, start: 'top top', end: '+=70%' }}
+              scrub={{ trigger: sectionRef, start: 'top top', end: 'bottom 30%' }}
             >
               Minds
             </SplitTitle>
@@ -90,7 +91,7 @@ export default function HomeHero() {
             <span className="home-hero__scroll-line" aria-hidden="true" />
           </Reveal>
           <Reveal className="home-hero__ctas" trigger="mount" delay={t.ui + 0.1}>
-            <ArrowLink to="/minds">Read the Minds</ArrowLink>
+            {showMinds && <ArrowLink to="/minds">Read the Minds</ArrowLink>}
             <ArrowLink href={JOIN_URL}>Join the community</ArrowLink>
           </Reveal>
         </div>

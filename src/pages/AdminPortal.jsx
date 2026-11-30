@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { safeExternalUrl } from '../lib/buildInPublic'
 import DocumentForm from './admin/DocumentForm'
+import SitePages from './admin/SitePages'
 import {
   Chips, Combo, Confirm, Counter, Empty, Field, ImageField, OptionCards, PasswordInput, Pill, PublishRail, Search,
   Segmented, StatusDot, TextArea, TextInput, Toasts,
@@ -628,6 +629,7 @@ export default function AdminPortal() {
     { label: 'Content', items: CONTENT_TYPES.map(type => ({ key: type, label: FORMS[type].plural, count: counts[type], show: canView(user.role, type) })) },
     { label: 'Community', items: [{ key: 'build-in-public', label: 'Build in Public', badge: requestCounts.pending, show: user.role === 'super_admin' }] },
     { label: 'Admin', items: [
+      { key: 'pages', label: 'Site pages', show: user.role === 'super_admin' },
       { key: 'accounts', label: 'Access', show: user.role === 'super_admin' },
       { key: 'audit', label: 'Activity log', show: user.role === 'super_admin' },
     ] },
@@ -635,6 +637,7 @@ export default function AdminPortal() {
 
   const title = view === 'dashboard' ? 'Dashboard'
     : view === 'build-in-public' ? 'Build in Public'
+      : view === 'pages' ? 'Site pages'
       : view === 'accounts' ? 'Access'
         : view === 'audit' ? 'Activity log'
           : form?.plural
@@ -694,6 +697,9 @@ export default function AdminPortal() {
         </header>
         <div className="ks-main-inner">
 
+          {/* ---------------- Site pages ---------------- */}
+          {view === 'pages' && user.role === 'super_admin' && <SitePages request={request} say={say} />}
+
           {/* ---------------- Dashboard ---------------- */}
           {view === 'dashboard' && (
             <>
@@ -739,6 +745,9 @@ export default function AdminPortal() {
                 <section className="ks-dash-group">
                   <p className="ks-dash-label">Admin</p>
                   <div className="ks-dash-grid">
+                    <div className="ks-card" role="button" tabIndex={0} onClick={() => setView('pages')} onKeyDown={e => { if (e.key === 'Enter') setView('pages') }}>
+                      <span className="ks-card-main"><span className="ks-card-title">Site pages</span><span className="ks-card-meta">Show or hide sections</span></span>
+                    </div>
                     <div className="ks-card" role="button" tabIndex={0} onClick={() => setView('accounts')} onKeyDown={e => { if (e.key === 'Enter') setView('accounts') }}>
                       <span className="ks-card-main"><span className="ks-card-title">Access</span><span className="ks-card-meta">People who can sign in</span></span>
                     </div>

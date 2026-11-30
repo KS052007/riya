@@ -129,6 +129,7 @@ ul, ol { list-style: none; }
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0;
+  word-spacing: 0.4em; /* Rostex's space glyph is very narrow */
   text-wrap: balance;
 }
 
@@ -168,6 +169,33 @@ ul, ol { list-style: none; }
 
 .t-dim { color: var(--fg-dim); }
 .t-upper { text-transform: uppercase; }
+
+/* A plain image frame (no reveal effect): fixed ratio, cover crop. */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+}
+.media-frame > img,
+.media-frame > div,
+.media-frame > span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Organiser highlights (==text== in event content). */
+mark.hl {
+  padding: 0.04em 0.32em;
+  border-radius: 2px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 600;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 
 /* ---- Shared UI atoms --------------------------------------------------- */
 .spinner {

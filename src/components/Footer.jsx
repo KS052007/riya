@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { JOIN_URL, KAZIRANGA_URL, SITE, SOCIALS } from '../lib/site'
 import { ArrowLink, Reveal, SplitTitle, scrollToTarget } from '../motion'
+import { useSitePages } from '../lib/siteSettings'
 
 function SocialIcon({ icon }) {
   switch (icon) {
@@ -29,13 +30,15 @@ function SocialIcon({ icon }) {
 
 const EXPLORE = [
   { to: '/', label: 'Home' },
-  { to: '/minds', label: 'Our Minds' },
-  { to: '/build-in-public', label: 'Build in Public' },
-  { to: '/events', label: 'Events' },
+  { to: '/minds', label: 'Our Minds', page: 'showMinds' },
+  { to: '/build-in-public', label: 'Build in Public', page: 'showBuildInPublic' },
+  { to: '/events', label: 'Events', page: 'showEvents' },
 ]
 
 // Closing chapter: one large serif line condensing in view, then the index.
 export default function Footer() {
+  const pages = useSitePages()
+  const explore = EXPLORE.filter(item => !item.page || pages[item.page])
   return (
     <footer className="footer" data-theme="dark">
       <div className="container footer__inner">
@@ -60,7 +63,7 @@ export default function Footer() {
           <Reveal className="footer__col" index={1}>
             <p className="t-label footer__heading">Explore</p>
             <ul className="dim-group">
-              {EXPLORE.map(item => (
+              {explore.map(item => (
                 <li key={item.to}><Link to={item.to} className="dim-item footer__link">{item.label}</Link></li>
               ))}
             </ul>

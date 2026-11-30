@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import gsap from '../lib/gsap'
 import { JOIN_URL, KAZIRANGA_URL, SOCIALS } from '../lib/site'
+import { useSitePages } from '../lib/siteSettings'
 import { ArrowLink, FlickerText, HoverSmoke, env, lockScroll, useFlicker } from '../motion'
 
 const CARDS = [
-  { to: '/minds', index: '01', eyebrow: 'The archive', title: 'Minds & essays', note: 'Tutorials, deep dives and research written by the community.' },
-  { to: '/events', index: '02', eyebrow: 'Gatherings', title: 'Events & ideathons', note: 'Hackathons, ideathons and build nights, with briefs and results.' },
-  { to: '/build-in-public', index: '03', eyebrow: 'Open projects', title: 'Build in public', note: 'Pick a project, send a request, ship with the team.' },
+  { to: '/minds', page: 'showMinds', index: '01', eyebrow: 'The archive', title: 'Minds & essays', note: 'Tutorials, deep dives and research written by the community.' },
+  { to: '/events', page: 'showEvents', index: '02', eyebrow: 'Gatherings', title: 'Events & ideathons', note: 'Hackathons, ideathons and build nights, with briefs and results.' },
+  { to: '/build-in-public', page: 'showBuildInPublic', index: '03', eyebrow: 'Open projects', title: 'Build in public', note: 'Pick a project, send a request, ship with the team.' },
 ]
 
 function MenuCard({ card, active }) {
@@ -36,6 +37,8 @@ function MenuCard({ card, active }) {
 // columns arrive at .2/.4/.6/.8s. Esc closes; focus is trapped while open.
 export default function Menu({ open, onClose, returnFocusRef }) {
   const location = useLocation()
+  const pages = useSitePages()
+  const cards = CARDS.filter(card => pages[card.page])
   const rootRef = useRef(null)
   const tlRef = useRef(null)
   const firstRender = useRef(true)
@@ -109,12 +112,12 @@ export default function Menu({ open, onClose, returnFocusRef }) {
       data-lenis-prevent
     >
       <div className="menu__plate" aria-hidden="true">
-        <img src="/7587df77ef521cf98057d0028ee983f1.gif" alt="" />
+        <img src="/images/audience-blue.jpg" alt="" />
       </div>
-      <div className="menu__inner container">
+      <div className="menu__inner container" style={{ "--menu-cols": cards.length + 1 }}>
         <div className="menu__col menu__col--intro">
           <p className="t-caps menu__blurb">
-            The technical society of Kaziranga House, IIT Madras BS. Code. Create. Innovate.
+            The tech community of Kaziranga House, IIT Madras BS. We talk tech, write, and meet up.
           </p>
           <ArrowLink href={JOIN_URL} tabIndex={open ? 0 : -1}>Join the community</ArrowLink>
           <ul className="menu__secondary dim-group">
@@ -128,9 +131,9 @@ export default function Menu({ open, onClose, returnFocusRef }) {
           </ul>
         </div>
         <div className="menu__cards">
-          {CARDS.map(card => (
+          {cards.map((card, i) => (
             <div key={card.to} className="menu__col">
-              <MenuCard card={card} active={path.startsWith(card.to)} />
+              <MenuCard card={{ ...card, index: String(i + 1).padStart(2, '0') }} active={path.startsWith(card.to)} />
             </div>
           ))}
         </div>

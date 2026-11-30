@@ -168,7 +168,7 @@ html[data-ui-theme='light'] .nav:not(.is-open) {
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--menu-cols, 4), minmax(0, 1fr)); /* intro column + one per visible card */
   gap: 8px;
   padding-top: var(--nav-inset);
   padding-bottom: var(--nav-inset);
@@ -274,9 +274,12 @@ html[data-ui-theme='light'] .nav:not(.is-open) {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 300;
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .footer__icon { width: 14px; height: 14px; display: inline-grid; }
 .footer__icon svg { width: 14px; height: 14px; fill: currentColor; }

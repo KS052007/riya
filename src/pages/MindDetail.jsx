@@ -50,7 +50,7 @@ export default function MindDetail() {
   const hasBody = Array.isArray(mind?.body) && mind.body.length > 0
 
   return (
-    <PageTransition className="page mind-detail-page">
+    <PageTransition className="page mind-detail-page" data-theme="light">
       <div className="mind-detail-container">
         <motion.nav
           className="article-topnav"
@@ -59,7 +59,7 @@ export default function MindDetail() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Link to="/minds" className="article-topnav-link cursor-target">
+          <Link to="/minds" className="article-topnav-link">
             <span aria-hidden="true">←</span> All minds
           </Link>
         </motion.nav>

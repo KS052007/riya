@@ -79,12 +79,19 @@
   --alabaster-grey-800: #f2f3f1;
   --alabaster-grey-900: #f9f9f8;
 
+  /* Signal: warm amber, the complement of the blue palette. Used only to
+     make organiser-highlighted text impossible to miss. */
+  --signal: #f4a261;
+  --signal-ink: #08111a;
+
   /* ---- Type ------------------------------------------------------------- */
   --font-display: 'Rostex', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-outline: 'Rostex Outline', 'Rostex', 'Archivo', sans-serif;
   --font-label: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-ui: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Reading pages: an academic serif for headings and questions. */
+  --font-academic: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif;
 
   --fs-hero: 112px;
   --fs-h1: 76px;
@@ -194,6 +201,17 @@
   --accent: var(--dusty-denim-700);
   --veil: var(--ink-black-300);
   color-scheme: dark;
+}
+
+/* Legacy aliases still referenced by older component stylesheets. */
+:root,
+[data-theme] {
+  --text: var(--fg);
+  --muted: var(--fg-dim);
+  --border: var(--line);
+  --cyan: var(--accent);
+  --purple: var(--dusty-denim-600);
+  --accent-pink: var(--dusty-denim-700);
 }
 
 [data-theme='light'] {

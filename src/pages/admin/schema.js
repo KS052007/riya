@@ -91,7 +91,7 @@ export const FORMS = {
           { key: 'registrationLink', label: 'Registration link', type: 'url', hint: LINK_HINT },
           { key: 'ruleBookLink', label: 'Rule book link', type: 'url', hint: LINK_HINT },
           { key: 'image', label: 'Cover image', type: 'image', mode: 'asset', hint: 'Uploaded to Sanity. Shown on the event card and page.' },
-          { key: 'footerText', label: 'Footer note', type: 'textarea', rows: 2, max: 240, placeholder: 'Event concluded. Thanks for participating.' },
+          { key: 'footerText', label: 'Footer note', type: 'textarea', rows: 2, max: 240, placeholder: 'Event concluded. Thanks for participating.', hint: 'Wrap important words in ==double equals== to highlight them.' },
         ],
       },
       {
@@ -104,7 +104,7 @@ export const FORMS = {
           fields: [
             { key: 'sectionTitle', label: 'Section heading', type: 'text', required: true, placeholder: 'About the Event' },
             { key: 'tag', label: 'Label', type: 'combo', options: SECTION_TAGS },
-            { key: 'content', label: 'Points', type: 'lines', rows: 5, hint: 'One point per line.' },
+            { key: 'content', label: 'Points', type: 'lines', rows: 5, hint: 'One point per line. Wrap important words in ==double equals== to highlight them.' },
             { key: 'isSubmissionSection', label: 'This is the submission section', type: 'switch', hint: 'Shows the submission box on the public page.' },
             { key: 'submissionLink', label: 'Submission link', type: 'url' },
             { key: 'ruleBookLink', label: 'Rule book link', type: 'url' },
@@ -120,7 +120,7 @@ export const FORMS = {
           summary: item => item.text || 'Untitled statement',
           blank: () => ({ text: '', url: '' }),
           fields: [
-            { key: 'text', label: 'Statement', type: 'textarea', rows: 2, required: true },
+            { key: 'text', label: 'Statement', type: 'textarea', rows: 2, required: true, hint: 'Wrap important words in ==double equals== to highlight them.' },
             { key: 'url', label: 'Reference link', type: 'url' },
           ],
         },

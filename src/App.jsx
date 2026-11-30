@@ -1,31 +1,38 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import SmoothScroll from './components/SmoothScroll'
 import PublicAnnouncements from './components/PublicAnnouncements'
 import { DomReadyProvider, RouteTransition, UiThemeWatcher, installEnvClasses } from './motion'
+import { SitePagesProvider, useSitePages } from './lib/siteSettings'
 
 import Hero from './pages/Hero'
 import Minds from './pages/Minds'
-import MindDetail from './pages/MindDetail'
 import Events from './pages/Events'
 import BuildInPublic from './pages/BuildInPublic'
 import BuildInPublicProject from './pages/BuildInPublicProject'
 import NotFound from './pages/NotFound'
-import AdminPortal from './pages/AdminPortal'
+
+// The admin portal (editors, CodeMirror) never loads on public pages.
+const AdminPortal = lazy(() => import('./pages/AdminPortal'))
+// The reader pulls in CodeMirror; load it only when an article opens.
+const MindDetail = lazy(() => import('./pages/MindDetail'))
 
 installEnvClasses()
 
 function SiteRoutes({ location }) {
+  // Sections an admin has hidden answer with the not-found page.
+  const pages = useSitePages()
+  const gate = (shown, element) => (shown ? element : <NotFound />)
   return (
     <Routes location={location}>
       <Route path="/" element={<Hero />} />
-      <Route path="/minds" element={<Minds />} />
-      <Route path="/minds/:slug" element={<MindDetail />} />
-      <Route path="/events" element={<Events />} />
-      <Route path="/build-in-public" element={<BuildInPublic />} />
-      <Route path="/build-in-public/:projectId" element={<BuildInPublicProject />} />
+      <Route path="/minds" element={gate(pages.showMinds, <Minds />)} />
+      <Route path="/minds/:slug" element={gate(pages.showMinds, <MindDetail />)} />
+      <Route path="/events" element={gate(pages.showEvents, <Events />)} />
+      <Route path="/build-in-public" element={gate(pages.showBuildInPublic, <BuildInPublic />)} />
+      <Route path="/build-in-public/:projectId" element={gate(pages.showBuildInPublic, <BuildInPublicProject />)} />
       <Route path="/blitz" element={<Navigate to="/build-in-public" replace />} />
       <Route path="/blitz/:slug" element={<Navigate to="/build-in-public" replace />} />
       <Route path="*" element={<NotFound />} />
@@ -38,6 +45,7 @@ function PublicSite() {
   // and footer swap together with the page at the midpoint of the fade.
   return (
     <SmoothScroll>
+      <SitePagesProvider>
       <DomReadyProvider>
         <UiThemeWatcher />
         <RouteTransition
@@ -50,12 +58,15 @@ function PublicSite() {
         >
           {(displayed) => (
             <>
-              <SiteRoutes location={displayed} />
+              <Suspense fallback={<div className="page" style={{ minHeight: '100vh' }} />}>
+                <SiteRoutes location={displayed} />
+              </Suspense>
               {!displayed.pathname.startsWith('/minds/') && <Footer />}
             </>
           )}
         </RouteTransition>
       </DomReadyProvider>
+      </SitePagesProvider>
     </SmoothScroll>
   )
 }
@@ -79,9 +90,11 @@ function App() {
   if (isAdmin) {
     return (
       <SmoothScroll disabled>
-        <Routes>
-          <Route path="/kazi_binary_admins/*" element={<AdminPortal />} />
-        </Routes>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/kazi_binary_admins/*" element={<AdminPortal />} />
+          </Routes>
+        </Suspense>
       </SmoothScroll>
     )
   }
