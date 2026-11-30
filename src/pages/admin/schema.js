@@ -214,17 +214,29 @@ export const FORMS = {
   mind: {
     label: 'Mind',
     plural: 'Minds',
-    blurb: 'Minds are articles written on Medium or Substack. Paste the link and the preview fills itself in.',
+    blurb: 'Minds are articles written here and read on the site. Write the content below, or start from a Medium or Substack link.',
     groups: [
       {
         title: 'Article',
         open: true,
         fields: [
-          { key: 'articleUrl', label: 'Article link', type: 'articleLink', required: true, placeholder: 'https://medium.com/@you/your-post-1a2b3c4d5e6f', hint: 'Medium or Substack. Fetch fills the fields below and copies the cover image into Sanity.' },
           { key: 'title', label: 'Title', type: 'text', required: true, max: 160 },
-          { key: 'slug.current', label: 'URL slug', type: 'slug', mono: true, required: true, from: 'title', hint: 'The preview page lives at /minds/this-value.' },
-          { key: 'excerpt', label: 'Excerpt', type: 'textarea', rows: 3, max: 400, hint: 'Shown on the card and the preview page.' },
+          { key: 'slug.current', label: 'URL slug', type: 'slug', mono: true, required: true, from: 'title', hint: 'The article lives at /minds/this-value.' },
+          { key: 'excerpt', label: 'Excerpt', type: 'textarea', rows: 3, max: 400, hint: 'Shown on the card and under the title.' },
           { key: 'mainImage', label: 'Cover image', type: 'image', mode: 'asset' },
+        ],
+      },
+      {
+        title: 'Content',
+        open: true,
+        fields: [
+          { key: 'body', label: 'Article content', type: 'portableText', hint: 'Paragraphs, headings, quotes and code samples, in reading order. Headings become sections in the scroll index.' },
+        ],
+      },
+      {
+        title: 'Import from a link',
+        fields: [
+          { key: 'articleUrl', label: 'Original article', type: 'articleLink', placeholder: 'https://medium.com/@you/your-post-1a2b3c4d5e6f', hint: 'Optional. Fetch fills the title, excerpt and cover from Medium or Substack.' },
         ],
       },
       {
@@ -245,7 +257,7 @@ export function blankDocument(type) {
   const base = { _type: type, title: '', slug: { _type: 'slug', current: '' }, publicationStatus: 'draft' }
   if (type === 'siteEvent') return { ...base, type: '', status: 'Upcoming', startDate: '', endDate: '', registrationLink: '', ruleBookLink: '', image: '', footerText: '', details: [], problemStatements: [] }
   if (type === 'siteResult') return { ...base, eventId: '', eyebrow: '', subtitle: '', top3: [], honorableMentions: [] }
-  if (type === 'mind') return { ...base, articleUrl: '', excerpt: '', siteName: '', authorName: '', publishedAt: '', tags: [] }
+  if (type === 'mind') return { ...base, articleUrl: '', excerpt: '', siteName: '', authorName: '', publishedAt: '', tags: [], body: [] }
   return { ...base, body: '', startsAt: '', endsAt: '' }
 }
 

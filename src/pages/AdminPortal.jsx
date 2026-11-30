@@ -41,6 +41,14 @@ function canPublish(role, type) {
     || (role === 'content_editor' && type === 'mind')
 }
 
+// Read a document's stage the way the public site does: no status means it is
+// published, and a Sanity Studio draft (an id starting "drafts.") is never
+// public whatever its status says. Without this, live articles showed here as
+// "Draft / Hidden".
+function effectiveStage(doc) {
+  if (String(doc?._id || '').startsWith('drafts.')) return 'draft'
+  return doc?.publicationStatus || 'published'
+}
 function stageTone(value) { return PUBLICATION_STAGES.find(stage => stage.value === value)?.tone || 'off' }
 function stageLabel(value) { return PUBLICATION_STAGES.find(stage => stage.value === value)?.label || 'Draft' }
 
@@ -773,9 +781,9 @@ export default function AdminPortal() {
                         {visibleDocuments.map(doc => (
                           <tr key={doc._id} onClick={() => openDocument(doc)}>
                             <td className="ks-cell-title">{doc.title || 'Untitled'}</td>
-                            <td><Pill tone={stageTone(doc.publicationStatus)}>{stageLabel(doc.publicationStatus)}</Pill></td>
+                            <td><Pill tone={stageTone(effectiveStage(doc))}>{stageLabel(effectiveStage(doc))}</Pill></td>
                             <td className="ks-cell-slug">{doc.slug?.current || doc._id}</td>
-                            <td><span className="ks-live"><StatusDot tone={doc.publicationStatus === 'published' ? 'go' : 'off'} />{doc.publicationStatus === 'published' ? 'Live' : 'Hidden'}</span></td>
+                            <td><span className="ks-live"><StatusDot tone={effectiveStage(doc) === 'published' ? 'go' : 'off'} />{effectiveStage(doc) === 'published' ? 'Live' : 'Hidden'}</span></td>
                           </tr>
                         ))}
                       </tbody>
@@ -811,7 +819,7 @@ export default function AdminPortal() {
               <div className="ks-stage-row">
                 <span>Visibility</span>
                 <PublishRail
-                  value={draft.publicationStatus || 'draft'}
+                  value={effectiveStage(draft)}
                   stages={PUBLICATION_STAGES}
                   readOnly={readOnly}
                   locked={canPublish(user.role, view) ? [] : ['published']}
@@ -1038,8 +1046,8 @@ export default function AdminPortal() {
                   <Field label="Email or username" required htmlFor="acc-name" wide>
                     <TextInput id="acc-name" autoComplete="off" value={newAccount.username} required onChange={event => setNewAccount({ ...newAccount, username: event.target.value })} />
                   </Field>
-                  <Field label="Initial passphrase" required htmlFor="acc-pass" wide hint="Use a memorable passphrase of a few words (14+ characters). Share it with them securely.">
-                    <PasswordInput id="acc-pass" autoComplete="new-password" minLength={14} value={newAccount.password} required onChange={event => setNewAccount({ ...newAccount, password: event.target.value })} />
+                  <Field label="Initial passphrase" required htmlFor="acc-pass" wide hint="Use a memorable passphrase of a few words (11+ characters). Share it with them securely.">
+                    <PasswordInput id="acc-pass" autoComplete="new-password" minLength={11} value={newAccount.password} required onChange={event => setNewAccount({ ...newAccount, password: event.target.value })} />
                   </Field>
                   <div className="afield afield-wide">
                     <span className="afield-label">What they can do</span>

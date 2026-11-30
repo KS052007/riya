@@ -53,7 +53,7 @@ terminal.close()
 input.setRawMode(true)
 input.resume()
 let password = ''
-process.stdout.write('New passphrase (14+ characters — a few memorable words work great): ')
+process.stdout.write('New passphrase (11+ characters — a few memorable words work great): ')
 
 input.on('data', async chunk => {
   for (const character of chunk.toString()) {

@@ -1,28 +1,12 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import PageTransition from '../components/PageTransition'
-import { InteractiveGridPattern } from '../components/InteractiveGridPattern'
 import FuzzyText from '../components/FuzzyText'
 
 export default function NotFound() {
   return (
     <PageTransition className="page not-found-page" style={{ position: 'relative', overflow: 'hidden' }}>
-      {/* Background grid pattern */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: '-30% 0',
-          height: '200%',
-          width: '100%',
-          transform: 'skewY(-6deg)',
-          WebkitMaskImage: 'radial-gradient(500px circle at center, white, transparent)',
-          maskImage: 'radial-gradient(500px circle at center, white, transparent)',
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-      >
-        <InteractiveGridPattern width={40} height={40} className="grid-bg" />
-      </div>
+      {/* No background of its own: the site-wide hexagon grid shows through. */}
 
       <div
         className="not-found-container"

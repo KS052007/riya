@@ -2,7 +2,9 @@ import { Link } from 'react-router-dom'
 import { urlFor } from '../lib/sanity'
 
 export default function MindCard({ mind }) {
-  const { title, slug, publishedAt, mainImage, authorName, categories, articleUrl, siteName } = mind
+  const { title, slug, publishedAt, mainImage, authorName, categories, articleUrl, siteName, hasBody } = mind
+  // Written here wins over a link elsewhere.
+  const readsElsewhere = Boolean(articleUrl) && !hasBody
   const date = publishedAt
     ? new Date(publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
     : 'Draft'
@@ -35,7 +37,7 @@ export default function MindCard({ mind }) {
           </div>
         )}
         <div className="mind-card-read">
-          {articleUrl ? `Read on ${siteName || 'the web'}` : 'Read Mind'} <span className="mind-card-arrow">→</span>
+          {readsElsewhere ? `Read on ${siteName || 'the web'}` : 'Read Mind'} <span className="mind-card-arrow">→</span>
         </div>
       </div>
     </Link>

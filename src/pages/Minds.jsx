@@ -3,7 +3,6 @@ import { motion } from 'framer-motion'
 import MindCard from '../components/MindCard'
 import PageTransition from '../components/PageTransition'
 import { fetchMinds as loadMinds } from '../lib/sanity'
-import { InteractiveGridPattern } from '../components/InteractiveGridPattern'
 
 export default function Minds() {
   const [minds, setMinds] = useState([])
@@ -37,21 +36,7 @@ export default function Minds() {
 
   return (
     <PageTransition className="page minds-page" style={{ position: 'relative', overflow: 'hidden' }}>
-      {/* Background grid pattern */}
-      <div style={{
-        position: 'absolute',
-        inset: '-30% 0',
-        height: '200%',
-        width: '100%',
-        transform: 'skewY(12deg)',
-        WebkitMaskImage: 'radial-gradient(400px circle at center, white, transparent)',
-        maskImage: 'radial-gradient(400px circle at center, white, transparent)',
-        zIndex: 0,
-        pointerEvents: 'none'
-      }}>
-        <InteractiveGridPattern width={40} height={40} className="grid-bg" />
-      </div>
-
+      {/* No background of its own: the site-wide hexagon grid shows through. */}
       <div className="minds-container" style={{ position: 'relative', zIndex: 1 }}>
         {/* ── Hero Header ── */}
         <motion.div

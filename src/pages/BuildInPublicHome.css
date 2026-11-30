@@ -23,9 +23,12 @@
   --bm-ink: var(--paper); --bm-muted: var(--paper-2); --bm-faint: var(--paper-3);
   --bm-rule: var(--hair); --bm-accent: var(--paper); --bm-accent-ink: #141210;
 
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
-  padding: 104px var(--pad) 112px;
-  background: radial-gradient(120% 80% at 50% -10%, rgba(180, 150, 110, 0.06), transparent 60%), var(--ground);
+  padding: 84px var(--pad) 96px;
+  /* Transparent ground so the site-wide hexagon grid reads through. */
+  background: radial-gradient(120% 80% at 50% -10%, rgba(180, 150, 110, 0.06), transparent 60%);
   color: var(--paper);
   font-family: var(--body);
 }
@@ -38,8 +41,8 @@
 
 .bp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px;
-  font: 600 0.92rem/1 var(--body); white-space: nowrap; cursor: pointer;
+  height: 38px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px;
+  font: 600 0.82rem/1 var(--body); white-space: nowrap; cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease);
 }
 .bp-btn-light { background: var(--paper); color: #171511; }
@@ -48,34 +51,34 @@
 .bp-btn-ghost:hover { border-color: var(--paper); }
 .bp-btn-glass { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.1); color: #ffffff; backdrop-filter: blur(10px); }
 .bp-btn-glass:hover { background: rgba(255, 255, 255, 0.18); }
-.bp-btn-lg { height: 54px; padding: 0 28px; font-size: 1rem; }
+.bp-btn-lg { height: 44px; padding: 0 22px; font-size: 0.9rem; }
 
 .bp-bar {
-  display: grid; gap: 18px; margin-bottom: 22px; padding: 20px 22px;
-  border: 1px solid var(--hair); border-radius: 26px;
-  background: linear-gradient(180deg, rgba(243, 240, 234, 0.04), rgba(243, 240, 234, 0.015));
+  display: grid; gap: 12px; margin-bottom: 16px; padding: 12px 16px;
+  border: 1px solid var(--hair); border-radius: 18px;
+  background: var(--panel);
 }
-.bp-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.bp-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.bp-brand img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--hair-2); }
-.bp-brand h1 { font: 600 1.5rem/1.1 var(--display); letter-spacing: -0.03em; }
-.bp-brand p { margin-top: 3px; color: var(--paper-3); font-size: 0.78rem; letter-spacing: 0.04em; }
-.bp-bar-actions { display: flex; gap: 10px; }
+.bp-bar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bp-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.bp-brand img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--hair-2); }
+.bp-brand h1 { font: 600 1.1rem/1.1 var(--display); letter-spacing: -0.03em; }
+.bp-brand p { margin-top: 2px; color: var(--paper-3); font-size: 0.68rem; letter-spacing: 0.04em; }
+.bp-bar-actions { display: flex; gap: 8px; }
 .bp-search {
-  display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 18px;
+  display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px;
   border: 1px solid var(--hair); border-radius: 999px; background: rgba(0, 0, 0, 0.25); color: var(--paper-3);
 }
 .bp-search:focus-within { border-color: var(--hair-2); color: var(--paper); }
-.bp-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--paper); font: 400 1.02rem var(--body); outline: none; }
+.bp-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--paper); font: 400 0.9rem var(--body); outline: none; }
 .bp-search input::placeholder { color: var(--paper-3); }
 .bp-search input::-webkit-search-cancel-button { display: none; }
 .bp-search-clear { border: 0; background: none; color: var(--paper-3); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .bp-search-clear:hover { color: var(--paper); }
 
-.bp-pills { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0; }
+.bp-pills { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0; }
 .bp-pills button {
-  height: 40px; padding: 0 18px; border: 1px solid var(--hair-2); border-radius: 999px;
-  background: transparent; color: var(--paper-2); font: 600 0.72rem/1 var(--body);
+  height: 31px; padding: 0 13px; border: 1px solid var(--hair-2); border-radius: 999px;
+  background: transparent; color: var(--paper-2); font: 600 0.65rem/1 var(--body);
   letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
